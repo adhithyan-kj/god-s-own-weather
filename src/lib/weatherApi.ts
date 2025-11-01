@@ -1,6 +1,6 @@
 import { WeatherData, ForecastDay, KERALA_DISTRICTS } from "@/types/weather";
 
-const API_KEY = "YOUR_API_KEY_HERE"; // Users should add their own OpenWeatherMap API key
+const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY || ""; // Add your API key to .env.local file
 const BASE_URL = "https://api.openweathermap.org/data/2.5";
 
 // Mock data for demonstration - replace with real API calls when API key is added
@@ -64,8 +64,11 @@ export const fetchWeatherForDistrict = async (
   lat: number,
   lon: number
 ): Promise<WeatherData> => {
+  console.log('Fetching weather for:', district, 'API Key:', API_KEY ? 'Present' : 'Missing');
+  
   // If API key is not set, return mock data
-  if (API_KEY === "YOUR_API_KEY_HERE") {
+  if (!API_KEY) {
+    console.warn('Using mock weather data. Please set a valid OpenWeatherMap API key in .env.local file');
     return new Promise((resolve) => {
       setTimeout(() => resolve(generateMockWeather(district)), 300);
     });
@@ -73,10 +76,16 @@ export const fetchWeatherForDistrict = async (
 
   try {
     // Current weather
-    const currentResponse = await fetch(
-      `${BASE_URL}/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`
-    );
+    const weatherUrl = `${BASE_URL}/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`;
+    console.log('Fetching from URL:', weatherUrl);
+    
+    const currentResponse = await fetch(weatherUrl);
+    if (!currentResponse.ok) {
+      console.error('Weather API Error:', await currentResponse.text());
+      throw new Error(`Weather API returned ${currentResponse.status}`);
+    }
     const currentData = await currentResponse.json();
+    console.log('Weather data received:', currentData);
 
     // 5-day forecast
     const forecastResponse = await fetch(

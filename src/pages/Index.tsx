@@ -13,12 +13,18 @@ import { RefreshCw, Palmtree, Settings } from "lucide-react";
 import { toast } from "sonner";
 
 const Index = () => {
-  const [selectedWeather, setSelectedWeather] = useState<WeatherData | null>(null);
+  const [selectedWeather, setSelectedWeather] = useState<WeatherData | null>(
+    null
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [settings, setSettings] = useState<UserSettings>(loadSettings());
   const [showSettings, setShowSettings] = useState(false);
 
-  const { data: weatherData, isLoading, refetch } = useQuery({
+  const {
+    data: weatherData,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ["weather"],
     queryFn: fetchAllDistrictsWeather,
     refetchInterval: 600000, // Refresh every 10 minutes
@@ -27,10 +33,12 @@ const Index = () => {
   useEffect(() => {
     if (weatherData) {
       toast.success("Weather data updated!");
-      
+
       // Auto-open last viewed district
       if (settings.lastViewedDistrict && !selectedWeather) {
-        const district = weatherData.find(w => w.district === settings.lastViewedDistrict);
+        const district = weatherData.find(
+          (w) => w.district === settings.lastViewedDistrict
+        );
         if (district) {
           setSelectedWeather(district);
         }
@@ -48,8 +56,9 @@ const Index = () => {
   };
 
   const getBackgroundClass = () => {
-    if (!selectedWeather) return "bg-gradient-to-br from-background via-primary/5 to-secondary/10";
-    
+    if (!selectedWeather)
+      return "bg-gradient-to-br from-background via-primary/5 to-secondary/10";
+
     switch (selectedWeather.condition.toLowerCase()) {
       case "clear":
         return "bg-gradient-to-br from-orange-100 via-yellow-50 to-blue-50 dark:from-orange-950/30 dark:via-yellow-950/20 dark:to-blue-950/20";
@@ -75,7 +84,9 @@ const Index = () => {
   };
 
   return (
-    <div className={`min-h-screen transition-colors duration-700 ${getBackgroundClass()}`}>
+    <div
+      className={`min-h-screen transition-colors duration-700 ${getBackgroundClass()}`}
+    >
       {/* Hero Section */}
       <header className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-sky opacity-20" />
@@ -123,8 +134,8 @@ const Index = () => {
       {/* Rain Alerts */}
       {weatherData && (
         <div className="container mx-auto px-4 pt-6">
-          <RainAlerts 
-            weatherData={weatherData} 
+          <RainAlerts
+            weatherData={weatherData}
             threshold={settings.rainAlertThreshold}
             homeDistrict={settings.homeDistrict}
             onSetHomeDistrict={handleSetHomeDistrict}
@@ -139,22 +150,29 @@ const Index = () => {
           {weatherData && (
             <>
               <div className="p-6 rounded-lg bg-card/50 backdrop-blur-sm border border-primary/20">
-                <p className="text-sm text-muted-foreground mb-1">Average Temperature</p>
+                <p className="text-sm text-muted-foreground mb-1">
+                  Average Temperature
+                </p>
                 <p className="text-3xl font-bold">
-                  {Math.round(weatherData.reduce((acc, w) => acc + w.temp, 0) / weatherData.length)}
-                  {settings.temperatureUnit === 'celsius' ? '°C' : '°F'}
+                  {Math.round(
+                    weatherData.reduce((acc, w) => acc + w.temp, 0) /
+                      weatherData.length
+                  )}
+                  {settings.temperatureUnit === "celsius" ? "°C" : "°F"}
                 </p>
               </div>
               <div className="p-6 rounded-lg bg-card/50 backdrop-blur-sm border border-primary/20">
-                <p className="text-sm text-muted-foreground mb-1">Rainy Districts</p>
+                <p className="text-sm text-muted-foreground mb-1">
+                  Rainy Districts
+                </p>
                 <p className="text-3xl font-bold">
-                  {weatherData.filter(w => w.rainChance >= 60).length}/14
+                  {weatherData.filter((w) => w.rainChance >= 60).length}/14
                 </p>
               </div>
               <div className="p-6 rounded-lg bg-card/50 backdrop-blur-sm border border-primary/20">
                 <p className="text-sm text-muted-foreground mb-1">Best AQI</p>
                 <p className="text-3xl font-bold">
-                  {Math.min(...weatherData.map(w => w.aqi))}
+                  {Math.min(...weatherData.map((w) => w.aqi))}
                 </p>
               </div>
             </>
@@ -174,7 +192,7 @@ const Index = () => {
         ) : filteredWeather && filteredWeather.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-fade-in">
             {filteredWeather.map((weather, index) => (
-              <div 
+              <div
                 key={weather.district}
                 className="animate-fade-in-up"
                 style={{ animationDelay: `${index * 50}ms` }}
@@ -183,7 +201,10 @@ const Index = () => {
                   weather={weather}
                   onClick={() => {
                     setSelectedWeather(weather);
-                    setSettings({ ...settings, lastViewedDistrict: weather.district });
+                    setSettings({
+                      ...settings,
+                      lastViewedDistrict: weather.district,
+                    });
                   }}
                   temperatureUnit={settings.temperatureUnit}
                 />
@@ -221,7 +242,9 @@ const Index = () => {
           Weather data updates automatically every 10 minutes
         </p>
         <p className="text-xs text-muted-foreground mt-2">
-          Add your OpenWeatherMap API key in weatherApi.ts for live data
+          Choose your district to receive personalized rain alerts
+          <br />
+          Created by Adhithyan K J 2025
         </p>
       </footer>
     </div>
